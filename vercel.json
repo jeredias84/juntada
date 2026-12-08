@@ -1,0 +1,7 @@
+{
+  "framework": null,
+  "installCommand": "echo sin dependencias",
+  "buildCommand": "node scripts/build-config.js",
+  "outputDirectory": "public",
+  "rewrites": [{ "source": "/r/:room", "destination": "/index.html" }]
+}

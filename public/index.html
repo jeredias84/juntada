@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Juntada · Mirá videos con amigos, al mismo tiempo</title>
+<meta name="description" content="Creá una sala, compartí el link y miren el mismo video sincronizado, con chat.">
+<link rel="icon" href="/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/styles.css">
+<script src="/config.js"></script>
+</head>
+<body>
+
+<!-- Portada -->
+<main id="home" class="home" hidden>
+  <header class="topbar">
+    <a class="brand" href="/"><img src="/logo.svg" alt="" width="28" height="28"> Juntada</a>
+  </header>
+  <section class="hero">
+    <h1>El mismo video,<br><span class="accent">al mismo tiempo</span>, con tu gente.</h1>
+    <p class="lead">Creá una sala, mandá el link y listo. Cuando alguien pausa, adelanta o pone otro video, le pasa a todos.</p>
+    <div class="hero-actions">
+      <button id="createRoom" class="btn btn-primary btn-lg">Crear una sala</button>
+      <form id="joinForm" class="join-form">
+        <input id="joinCode" placeholder="Código o link de una sala" autocomplete="off" aria-label="Código o link de una sala">
+        <button class="btn btn-ghost">Entrar</button>
+      </form>
+    </div>
+    <ul class="features">
+      <li><b>Sin cuentas.</b> Entrás con un nombre y listo.</li>
+      <li><b>YouTube y videos con link directo</b> (.mp4, .webm).</li>
+      <li><b>Chat y lista de reproducción</b> compartidos.</li>
+    </ul>
+  </section>
+</main>
+
+<!-- Entrada a la sala: pide el nombre (y el clic habilita la reproducción automática) -->
+<div id="gate" class="gate" hidden>
+  <form id="gateForm" class="gate-card">
+    <img src="/logo.svg" alt="" width="44" height="44">
+    <h2>Entrás a la sala <span id="gateRoom" class="code"></span></h2>
+    <label for="gateName">¿Cómo te llamamos?</label>
+    <input id="gateName" maxlength="24" placeholder="Tu nombre" autocomplete="nickname" required>
+    <button class="btn btn-primary btn-lg">Entrar a mirar</button>
+  </form>
+</div>
+
+<!-- Sala -->
+<main id="room" class="room" hidden>
+  <header class="topbar room-top">
+    <a class="brand" href="/"><img src="/logo.svg" alt="" width="26" height="26"> Juntada</a>
+    <div class="room-info">
+      <span class="status" id="status" title="Estado de la conexión"></span>
+      <span class="muted">Sala</span> <span class="code" id="roomCode"></span>
+    </div>
+    <button id="shareBtn" class="btn btn-primary">Copiar link de invitación</button>
+  </header>
+
+  <section class="stage">
+    <form id="loadForm" class="load-form">
+      <input id="mediaInput" placeholder="Pegá un link de YouTube o de un video (.mp4)" autocomplete="off" aria-label="Link del video">
+      <button class="btn btn-primary" name="now">Ver ahora</button>
+      <button class="btn btn-ghost" name="queue" type="button" id="queueBtn">+ A la lista</button>
+    </form>
+    <div class="player-wrap">
+      <div id="ytHost" class="player" hidden><div id="yt"></div></div>
+      <video id="video" class="player" controls playsinline hidden></video>
+      <div id="empty" class="empty">
+        <p>Todavía no hay nada puesto.</p>
+        <p class="muted">Pegá un link arriba y todos lo van a ver a la vez.</p>
+      </div>
+      <button id="tapToSync" class="tap-sync" hidden>▶ Tocá para sincronizarte</button>
+    </div>
+    <div class="now-playing"><span class="muted">Mirando:</span> <span id="nowTitle">nada todavía</span></div>
+  </section>
+
+  <aside class="side">
+    <nav class="tabs" role="tablist">
+      <button class="tab active" data-tab="chat" role="tab">Chat</button>
+      <button class="tab" data-tab="queue" role="tab">Lista <span id="queueCount" class="pill">0</span></button>
+      <button class="tab" data-tab="people" role="tab">Gente <span id="peopleCount" class="pill">1</span></button>
+    </nav>
+    <div class="panel" data-panel="chat">
+      <ol id="chatLog" class="chat-log" aria-live="polite"></ol>
+      <form id="chatForm" class="chat-form">
+        <input id="chatInput" maxlength="500" placeholder="Escribí algo…" autocomplete="off" aria-label="Mensaje">
+        <button class="btn btn-primary">Enviar</button>
+      </form>
+    </div>
+    <div class="panel" data-panel="queue" hidden>
+      <ol id="queueList" class="queue-list"></ol>
+      <p id="queueEmpty" class="muted pad">La lista está vacía. Agregá videos con “+ A la lista”; cuando termine uno, sigue el próximo.</p>
+    </div>
+    <div class="panel" data-panel="people" hidden>
+      <ul id="peopleList" class="people-list"></ul>
+      <button id="renameBtn" class="btn btn-ghost pad-btn">Cambiar mi nombre</button>
+    </div>
+  </aside>
+</main>
+
+<div id="toast" class="toast" role="status" hidden></div>
+
+<script type="module" src="/app.js"></script>
+</body>
+</html>
