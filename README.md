@@ -30,6 +30,7 @@ No hay servidor propio guardando el estado. Cada navegador tiene una copia del e
 3. En el proyecto de Vercel, *Settings → Environment Variables*, agregá:
    - `SUPABASE_URL` = la Project URL
    - `SUPABASE_ANON_KEY` = la clave anon/publishable
+   (también sirven los nombres `NEXT_PUBLIC_SUPABASE_URL` y `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` que te muestra Supabase)
 4. Hacé *Redeploy*. Abrí la URL, creá una sala y abrila en otro navegador o en el celular para probar.
 
 Nota: Supabase pausa los proyectos gratis que pasan una semana sin actividad; si pasa, se reactiva con un clic desde su panel.
