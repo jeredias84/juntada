@@ -188,6 +188,16 @@
     });
     port.postMessage({ type: "join", room: s.room, meta: s.me });
   }
+  // Cuenta a la sala por dónde va el reproductor de esta pestaña (se ve en la lista de gente de la web).
+  let lastReport = "";
+  setInterval(() => {
+    if (!S || !S.port) return;
+    const r = video && isMine(S.state.media) ? { pos: Math.floor(player.time()), paused: !player.isPlaying() } : { pos: null, paused: null };
+    const key = r.paused === false ? "playing" : JSON.stringify(r);
+    if (key === lastReport && r.paused !== false) return;
+    lastReport = key;
+    try { S.port.postMessage({ type: "track", meta: { ...S.me, ...r } }); } catch {}
+  }, 4000);
   // Mantiene despierto al service worker mientras estemos en una sala.
   setInterval(() => { try { S && S.port && S.port.postMessage({ type: "ping" }); } catch {} }, 20000);
 
@@ -340,6 +350,8 @@
     if (S.prevMatched && isMine(S.state.media)) S.prevMatched = false;
 
     if (!video || !isMine(S.state.media)) { lastT = null; return; }
+    // Netflix muestra el título solo con los controles visibles: lo completamos cuando aparece.
+    if (S.state.media.title === SITE.name && myTitle() !== SITE.name && !suppressed()) commit({ media: myMedia(), time: expected() });
     const t = player.time(), wall = now(), playing = player.isPlaying();
     if (lastT !== null && !suppressed()) {
       const drift = t - (lastT + (playing ? (wall - lastWall) / 1000 : 0));

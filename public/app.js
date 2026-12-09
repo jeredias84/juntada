@@ -392,7 +392,7 @@ async function startRoom(roomId, name) {
     $("peopleCount").textContent = peers.length;
     $("peopleList").replaceChildren(...peers.map((p) =>
       el("li", {}, Object.assign(el("span", { className: "avatar", textContent: (p.name || "?")[0].toUpperCase() }), { style: `background:${p.color}` }),
-         el("span", { textContent: p.name + (p.id === me.id ? " (vos)" : "") + (p.service ? ` (en ${String(p.service).slice(0, 40)})` : "") }))));
+         el("span", { textContent: p.name + (p.id === me.id ? " (vos)" : "") + (p.service ? ` (en ${String(p.service).slice(0, 40)}${typeof p.pos === "number" ? (p.paused ? " · en pausa " : " · ▶ ") + fmtTime(p.pos) : ""})` : "") }))));
   }
   $("renameBtn").onclick = () => {
     const n = (prompt("Tu nuevo nombre", me.name) || "").trim().slice(0, 24);
