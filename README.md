@@ -12,7 +12,7 @@ App web para ver videos sincronizados con amigos: creás una sala, compartís el
 
 **Qué no hace (todavía)**
 
-- Netflix, Disney+, etc. no se pueden: tienen protección anticopia y no dejan reproducirse dentro de otra página.
+- Netflix, Disney+, etc. no se reproducen dentro de la página (tienen protección anticopia). Para eso está la **extensión de Chrome** en [`extension/`](extension/README.md): cada uno mira con su cuenta y Juntada sincroniza play, pausa y saltos.
 - No hay anfitrión con permisos especiales: cualquiera en la sala controla el video.
 - Las salas no se guardan: si se van todos, la sala queda vacía (el link sigue sirviendo para volver a juntarse).
 

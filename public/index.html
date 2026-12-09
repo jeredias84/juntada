@@ -69,6 +69,13 @@
         <p>Todavía no hay nada puesto.</p>
         <p class="muted">Pegá un link arriba y todos lo van a ver a la vez.</p>
       </div>
+      <div id="streamCard" class="empty stream-card" hidden>
+        <p>Están viendo <b id="streamTitle"></b> en <b id="streamService"></b>.</p>
+        <p class="muted" id="streamPos"></p>
+        <button id="streamOpen" class="btn btn-primary" hidden>Abrir y sincronizar</button>
+        <p id="streamNoExt" class="muted" hidden>Para sumarte necesitás la extensión de Juntada para Chrome y tu propia cuenta en esa plataforma. Cuando la tengas, recargá esta página.</p>
+        <p class="muted">Cada uno mira con su cuenta; Juntada solo sincroniza play, pausa y saltos. El chat de acá también llega a la pestaña de la plataforma.</p>
+      </div>
       <button id="tapToSync" class="tap-sync" hidden>▶ Tocá para sincronizarte</button>
     </div>
     <div class="now-playing"><span class="muted">Mirando:</span> <span id="nowTitle">nada todavía</span></div>

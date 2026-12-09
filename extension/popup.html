@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="es">
+<head><meta charset="utf-8"><link rel="stylesheet" href="popup.css"></head>
+<body>
+  <header><img src="icons/48.png" width="26" height="26" alt=""> <b>Juntada</b></header>
+
+  <section id="noSite" hidden>
+    <p>Abrí <b>Netflix, Prime Video, Disney+, Paramount+ o DGO</b> y poné el capítulo o la película que quieran ver.</p>
+    <p class="muted">Si ya lo tenías abierto antes de instalar la extensión, recargá esa página.</p>
+  </section>
+
+  <section id="out" hidden>
+    <p id="siteLine" class="muted"></p>
+    <label for="name">Tu nombre</label>
+    <input id="name" maxlength="24" placeholder="Tu nombre" autocomplete="nickname">
+    <button id="create" class="btn">Crear sala con este video</button>
+    <div class="or">o unite a una sala</div>
+    <form id="joinForm" class="inline">
+      <input id="code" placeholder="Link o código de la sala" autocomplete="off">
+      <button class="btn ghost">Unirme</button>
+    </form>
+  </section>
+
+  <section id="in" hidden>
+    <p><span class="dot" id="dot"></span> Sala <b id="room" class="code"></b> · <span id="peers"></span></p>
+    <p id="mineLine" class="muted"></p>
+    <button id="copy" class="btn">Copiar link de invitación</button>
+    <button id="leave" class="btn ghost">Salir de la sala</button>
+    <p class="muted">Mandá el link a tus amigos. Ellos lo abren, ponen su nombre y tocan "Abrir y sincronizar" (necesitan esta extensión y su propia cuenta).</p>
+  </section>
+
+  <p id="msg" class="msg" hidden></p>
+
+  <details>
+    <summary>Avanzado</summary>
+    <label for="server">Servidor de Juntada</label>
+    <input id="server" placeholder="https://juntada-gray.vercel.app">
+    <button id="saveServer" class="btn ghost small">Guardar</button>
+  </details>
+  <script src="popup.js"></script>
+</body>
+</html>

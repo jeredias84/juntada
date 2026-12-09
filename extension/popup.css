@@ -1,0 +1,17 @@
+body { width: 300px; margin: 0; padding: 14px; font: 14px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; background: #17141d; color: #f3f0ea; }
+header { display: flex; align-items: center; gap: 8px; font-size: 17px; margin-bottom: 10px; }
+p { margin: 0 0 10px; }
+label { display: block; font-size: 12px; color: #a9a3b5; margin: 8px 0 4px; }
+input { width: 100%; box-sizing: border-box; font: inherit; color: inherit; background: #241f2c; border: 1px solid #3a3346; border-radius: 10px; padding: 8px 10px; outline: none; }
+input:focus { border-color: #ff8a4c; }
+.btn { display: block; width: 100%; margin-top: 10px; font: inherit; font-weight: 600; cursor: pointer; border: 0; border-radius: 999px; padding: 9px 12px; background: #ff8a4c; color: #1a1220; }
+.btn.ghost { background: #2c2636; color: inherit; font-weight: 500; }
+.btn.small { width: auto; padding: 6px 12px; }
+.inline { display: flex; gap: 6px; } .inline .btn { width: auto; margin-top: 0; white-space: nowrap; }
+.or { text-align: center; color: #a9a3b5; font-size: 12px; margin: 12px 0 8px; }
+.muted { color: #a9a3b5; font-size: 12px; }
+.code { font-family: ui-monospace, monospace; letter-spacing: .5px; }
+.dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: #888; }
+.dot.online { background: #5fd39a; } .dot.connecting { background: #ffc861; } .dot.offline, .dot.error { background: #ff6b6b; }
+.msg { background: #3a2230; color: #ffd0d0; border-radius: 10px; padding: 8px 10px; font-size: 13px; }
+details { margin-top: 14px; color: #a9a3b5; font-size: 12px; } summary { cursor: pointer; }

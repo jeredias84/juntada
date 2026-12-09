@@ -42,8 +42,17 @@ export function parseMedia(text) {
   return null;
 }
 const isLocal = ["localhost", "127.0.0.1"].includes(location.hostname); // en desarrollo se aceptan links http
-const mediaKey = (m) => (m ? (m.type === "youtube" ? "yt:" + m.id : "file:" + m.url) : "");
-const validMedia = (m) => !!m && ((m.type === "youtube" && /^[A-Za-z0-9_-]{11}$/.test(m.id)) || (m.type === "file" && typeof m.url === "string" && (m.url.startsWith("https://") || (isLocal && m.url.startsWith("http://")))));
+const mediaKey = (m) => (m ? (m.type === "youtube" ? "yt:" + m.id : m.type === "stream" ? "stream:" + m.url : "file:" + m.url) : "");
+// "stream": algo que se está viendo en Netflix, Prime, etc. con la extensión de Juntada (cada uno en su cuenta).
+const STREAM_HOSTS = /(^|\.)(netflix|primevideo|amazon|disneyplus|paramountplus|directvgo)\.com$/;
+const isStreamUrl = (u) => { try { const x = new URL(u); return x.protocol === "https:" && STREAM_HOSTS.test(x.hostname); } catch { return false; } };
+const validMedia = (m) => !!m && ((m.type === "youtube" && /^[A-Za-z0-9_-]{11}$/.test(m.id)) || (m.type === "file" && typeof m.url === "string" && (m.url.startsWith("https://") || (isLocal && m.url.startsWith("http://")))) || (m.type === "stream" && typeof m.url === "string" && isStreamUrl(m.url)));
+
+function fmtTime(s) {
+  s = Math.max(0, Math.floor(s));
+  const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), sec = String(s % 60).padStart(2, "0");
+  return h ? `${h}:${String(m).padStart(2, "0")}:${sec}` : `${m}:${sec}`;
+}
 
 // ---------- reproductores ----------
 let ytApi = null;
@@ -180,6 +189,20 @@ async function startRoom(roomId, name) {
 
   async function align() {
     const m = state.media;
+    $("streamCard").hidden = !(m && m.type === "stream");
+    if (m && m.type === "stream") {
+      // Se está viendo en una plataforma: acá solo mostramos qué y dónde, y cómo sumarse.
+      if (activeKey !== mediaKey(m)) { active?.stop(); active = null; }
+      activeKey = mediaKey(m);
+      $("empty").hidden = true; $("ytHost").hidden = true; $("video").hidden = true;
+      $("nowTitle").textContent = `${m.title || "Video"} (${m.service})`;
+      $("streamTitle").textContent = m.title || "un video";
+      $("streamService").textContent = m.service;
+      renderStreamPos();
+      const hasExt = !!document.documentElement.dataset.juntadaExt;
+      $("streamOpen").hidden = !hasExt; $("streamNoExt").hidden = hasExt;
+      return;
+    }
     if (!m) {
       $("empty").hidden = false; $("ytHost").hidden = true; $("video").hidden = true;
       active?.stop(); active = null; activeKey = ""; $("nowTitle").textContent = "nada todavía";
@@ -306,7 +329,7 @@ async function startRoom(roomId, name) {
   function acceptState(s) {
     if (typeof s.v !== "number" || typeof s.by !== "string") return;
     if (!newer(s, state)) return;
-    const media = s.media && validMedia(s.media) ? { type: s.media.type, id: s.media.id, url: s.media.url, title: String(s.media.title || "").slice(0, 200) } : null;
+    const media = s.media && validMedia(s.media) ? { type: s.media.type, id: s.media.id, url: s.media.url, title: String(s.media.title || "").slice(0, 200), ...(s.media.type === "stream" ? { service: String(s.media.service || "la plataforma").slice(0, 40) } : {}) } : null;
     state = { v: s.v, by: s.by, media, playing: !!s.playing && !!media, time: Math.max(0, +s.pos || 0), at: now() };
     align();
   }
@@ -369,7 +392,7 @@ async function startRoom(roomId, name) {
     $("peopleCount").textContent = peers.length;
     $("peopleList").replaceChildren(...peers.map((p) =>
       el("li", {}, Object.assign(el("span", { className: "avatar", textContent: (p.name || "?")[0].toUpperCase() }), { style: `background:${p.color}` }),
-         el("span", { textContent: p.name + (p.id === me.id ? " (vos)" : "") }))));
+         el("span", { textContent: p.name + (p.id === me.id ? " (vos)" : "") + (p.service ? ` (en ${String(p.service).slice(0, 40)})` : "") }))));
   }
   $("renameBtn").onclick = () => {
     const n = (prompt("Tu nuevo nombre", me.name) || "").trim().slice(0, 24);
@@ -391,6 +414,17 @@ async function startRoom(roomId, name) {
     const m = readInput(); if (!m) return;
     setQueue([...queue.items, { ...m, qid: uid(), by: me.name }]);
     toast("Agregado a la lista");
+  };
+  function renderStreamPos() {
+    if (!state.media || state.media.type !== "stream") return;
+    $("streamPos").textContent = (state.playing ? "Reproduciendo" : "En pausa") + " · " + fmtTime(expected());
+  }
+  setInterval(renderStreamPos, 1000);
+  $("streamOpen").onclick = () => {
+    const m = state.media;
+    if (!m || m.type !== "stream") return;
+    window.postMessage({ source: "juntada-page", type: "open-stream", room: roomId, url: m.url, name: me.name }, location.origin);
+    toast(`Abriendo ${m.service}…`);
   };
   $("tapToSync").onclick = () => { $("tapToSync").hidden = true; suppressUntil = 0; align(); };
   $("shareBtn").onclick = async () => {

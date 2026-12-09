@@ -125,3 +125,6 @@ input:focus { border-color: var(--accent); }
   .load-form input { flex-basis: 100%; }
   .player-wrap { max-height: none; }
 }
+.stream-card { padding: 24px; gap: 10px; max-width: none; }
+.stream-card .btn { justify-self: center; }
+.stream-card p { max-width: 520px; margin: 0 auto; }
