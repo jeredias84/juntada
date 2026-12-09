@@ -52,14 +52,22 @@
   }
 
   let video = null;
+  const nfCmd = (cmd, seconds) => window.postMessage({ source: "juntada-ext", type: "netflix-cmd", cmd, seconds }, location.origin);
   const player = {
     time: () => (video ? video.currentTime || 0 : 0),
     isPlaying: () => !!video && !video.paused && !video.ended,
-    play: () => video ? video.play().then(() => true, () => false) : Promise.resolve(false),
-    pause: () => { if (video) video.pause(); },
+    play: () => {
+      if (!video) return Promise.resolve(false);
+      if (SITE.id === "netflix") {
+        nfCmd("play");
+        return new Promise((ok) => setTimeout(() => ok(!!video && !video.paused), 1500));
+      }
+      return video.play().then(() => true, () => false);
+    },
+    pause: () => { if (!video) return; if (SITE.id === "netflix") nfCmd("pause"); else video.pause(); },
     seek: (t) => {
       if (!video) return;
-      if (SITE.id === "netflix") window.postMessage({ source: "juntada-ext", type: "netflix-seek", seconds: t }, location.origin);
+      if (SITE.id === "netflix") nfCmd("seek", t);
       else video.currentTime = t;
     },
   };
@@ -224,7 +232,7 @@
   const newer = (a, b) => a.v > b.v || (a.v === b.v && a.by > b.by);
   const wireState = () => ({ v: S.state.v, by: S.state.by, media: S.state.media, playing: S.state.playing, pos: expected() });
   let suppressUntil = 0;
-  const suppress = (ms = 900) => (suppressUntil = now() + ms);
+  const suppress = (ms = SITE.id === "netflix" ? 1800 : 900) => (suppressUntil = now() + ms);
   const suppressed = () => now() < suppressUntil;
 
   function commit(patch) {
@@ -301,13 +309,13 @@
     hideBanner();
     if (!video) return;
     const target = expected();
-    suppress();
-    if (Math.abs(player.time() - target) > 0.6) player.seek(target);
+    if (Math.abs(player.time() - target) > 0.6) { suppress(); player.seek(target); }
     if (S.state.playing && !player.isPlaying()) {
+      suppress();
       player.play().then((ok) => {
         if (!ok && S && S.state.playing) showBanner("Tu navegador frenó la reproducción automática.", [["▶ Tocá para sincronizarte", () => { hideBanner(); suppressUntil = 0; align(); }]]);
       });
-    } else if (!S.state.playing && player.isPlaying()) player.pause();
+    } else if (!S.state.playing && player.isPlaying()) { suppress(); player.pause(); }
   }
 
   function localPlay(t) {
@@ -359,6 +367,7 @@
       else if (S.state.playing && playing && Math.abs(t - expected()) > MAX_DRIFT && wall - lastFix > 3000) { lastFix = wall; suppress(); player.seek(expected()); }
       else if (!S.state.playing && !playing && Math.abs(t - S.state.time) > MAX_DRIFT) { suppress(); player.seek(S.state.time); }
       else if (S.state.playing && !playing && !video.seeking && video.readyState >= 3 && wall - lastFix > 3000) { lastFix = wall; align(); }
+      else if (!S.state.playing && playing && wall - lastFix > 3000) { lastFix = wall; align(); }
     }
     lastT = player.time(); lastWall = now();
   }, 500);
