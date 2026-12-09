@@ -214,6 +214,7 @@
 
   function onPortMessage(m) {
     if (m.type === "status") {
+      if (m.status !== "online") console.info("[Juntada] conexión:", m.detail || m.status);
       setStatus(m.status);
       if (m.status === "error") toast(m.error || "No se pudo conectar con Juntada");
       if (m.status === "online") {

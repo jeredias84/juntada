@@ -88,10 +88,14 @@ chrome.runtime.onConnect.addListener((port) => {
       post({ type: "peers", list: Object.values(state).map((arr) => arr[arr.length - 1]).filter(Boolean) });
     });
     const ch = channel;
-    ch.subscribe(async (status) => {
+    ch.subscribe(async (status, err) => {
       if (ch !== channel) return;
-      post({ type: "status", status: status === "SUBSCRIBED" ? "online" : status === "CLOSED" ? "offline" : "connecting" });
+      post({ type: "status", status: status === "SUBSCRIBED" ? "online" : status === "CLOSED" ? "offline" : "connecting", detail: status + (err ? ": " + (err.message || err) : "") });
       if (status === "SUBSCRIBED") await ch.track(meta);
+      // Si el canal se cae (corte de red, error del servidor), volvemos a entrar solos.
+      else if (status === "CLOSED" || status === "CHANNEL_ERROR" || status === "TIMED_OUT") {
+        setTimeout(() => { if (ch === channel && !closed) join(room, meta); }, 2000 + Math.random() * 2000);
+      }
     });
   }
 
